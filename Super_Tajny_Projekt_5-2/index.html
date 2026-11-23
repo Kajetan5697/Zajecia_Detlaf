@@ -3,18 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <titleZbieracz”</title>
+    <title>Zbieracz</title>
     <script src="https://code.jquery.com/jquery-4.0.0.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
     <script>
         $(function(){
 
+            $(document).keydown(function (e) {
+            let movement = 10 // Przesunięcie kwadratu o 10 pikseli
+            let square = $("#square")  //Pobranie elmentu którym jest czerwony kwardrat jako postać
+            let container = $("#containerGry") //Plansza gry
+
+            // Pobranie pozycji kwadrata
+            let left = parseInt(square.css("margin-left")) || 0
+            let top = parseInt(square.css("margin-top")) || 0
+
+            // Ograniczenie kwadrata do planszy
+            let maxLeft = container.width() - square.outerWidth()
+            let maxTop = container.height() - square.outerHeight()
+
+
+            switch (event.key.toLowerCase()) {
+                case "a":
+                    left -= movement
+                    break
+                case "d":
+                    left += movement
+                    break
+                case "w":
+                    top -= movement
+                    break;
+                case "s":
+                    top += movement
+                    break
+                case "arrowleft":
+                    left -= movement
+                    break
+                case "arrowright":
+                    left += movement
+                    break
+                case "arrowup":
+                    top -= movement
+                    break
+                case "arrowdown":
+                    top += movement
+                    break    
+            }
+
+            left = Math.max(0, Math.min(left, maxLeft))
+            top = Math.max(0, Math.min(top, maxTop))
+
+            square.css({
+                "margin-left": left + "px",
+                "margin-top": top + "px"
+            })
+        })
         })
     </script>
     <style>
+
+        #containerGry {
+            width: 600px;
+            height: 600px;
+            margin: 25%;
+            background-color: #f5f5f5;
+            border: 1px solid black;
+            position: relative;
+        }
+
+        #square {
+            width: 50px;
+            height: 50px;
+            background-color: red;
+            margin-left: 0px;
+            margin-top: 0px;
+            border: 1px solid black;
+        }
+
     </style>
 </head>
 <body>
-    <div id="container">
+    <div id="containerGry">
+        <div id="square"></div>
+
     </div>
 </body>
 </html>
