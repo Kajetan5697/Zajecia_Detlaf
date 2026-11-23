@@ -8,45 +8,90 @@
     <script>
         $(function(){
 
+
+            let punkt = 0
+
+            // Funkcja losująca pozycję monety
+            function spawnCoin() {
+
+                let container = $("#containerGry") // Pobranie kontenera
+                let coin = $("#coin") // Pobranie coina
+            
+                // Ograniczenie spawnu coina do kontenera
+                let maxLeft = container.innerWidth() - coin.outerWidth()
+                let maxTop = container.innerHeight() - coin.outerHeight()
+
+                // Wylosowanie pozycji do spawna coina
+                let left = Math.floor(Math.random() * (maxLeft + 1))
+                let top = Math.floor(Math.random() * (maxTop + 1))
+
+                coin.css({
+                    "left": left + "px",
+                    "top": top + "px"
+                })
+            }
+
+            // Funkcja podnosząca monetę
+            function coinCollect() {
+
+                let square = $("#square") // Pobranie postaci
+                let coin = $("#coin") // Pobranie coina
+
+                // Pobranie pozycji i wyskości, szerokości obiektów
+                let squareOff = square.offset() 
+                let squareW = square.outerWidth()
+                let SquareH = square.outerHeight()
+                let coinOff = coin.offset()
+                let coinW = coin.outerWidth()
+                let coinH = coin.outerHeight()
+
+                // Spawdzenie czy postać dotkła monete
+                if (squareOff.left < coinOff.left + coinW && squareOff.left + squareW > coinOff.left && squareOff.top < coinOff.top + coinH && squareOff.top + SquareH > coinOff.top) {
+                    spawnCoin()
+                    punkt++
+                    $("#punkt").text(punkt)
+                }   
+            }
+
             $(document).keydown(function (e) {
-            let movement = 10 // Przesunięcie kwadratu o 10 pikseli
-            let square = $("#square")  //Pobranie elmentu którym jest czerwony kwardrat jako postać
-            let container = $("#containerGry") //Plansza gry
+                let movement = 10 // Przesunięcie kwadratu o 10 pikseli
+                let square = $("#square")  //Pobranie elmentu którym jest czerwony kwardrat jako postać
+                let container = $("#containerGry") //Plansza gry
 
-            // Pobranie pozycji kwadrata
-            let left = parseInt(square.css("margin-left")) || 0
-            let top = parseInt(square.css("margin-top")) || 0
+                // Pobranie pozycji kwadrata
+                let left = parseInt(square.css("margin-left")) || 0
+                let top = parseInt(square.css("margin-top")) || 0
 
-            // Ograniczenie kwadrata do planszy
-            let maxLeft = container.width() - square.outerWidth()
-            let maxTop = container.height() - square.outerHeight()
+                // Ograniczenie kwadrata do planszy
+                let maxLeft = container.width() - square.outerWidth()
+                let maxTop = container.height() - square.outerHeight()
 
-
-            switch (event.key.toLowerCase()) {
-                case "a":
-                    left -= movement
-                    break
-                case "d":
-                    left += movement
-                    break
-                case "w":
-                    top -= movement
-                    break;
-                case "s":
-                    top += movement
-                    break
-                case "arrowleft":
-                    left -= movement
-                    break
-                case "arrowright":
-                    left += movement
-                    break
-                case "arrowup":
-                    top -= movement
-                    break
-                case "arrowdown":
-                    top += movement
-                    break    
+                // Sterowanie
+                switch (event.key.toLowerCase()) {
+                    case "a":
+                        left -= movement
+                        break
+                    case "d":
+                        left += movement
+                        break
+                    case "w":
+                        top -= movement
+                        break;
+                    case "s":
+                        top += movement
+                        break
+                    case "arrowleft":
+                        left -= movement
+                        break
+                    case "arrowright":
+                        left += movement
+                        break
+                    case "arrowup":
+                        top -= movement
+                        break
+                    case "arrowdown":
+                        top += movement
+                        break    
             }
 
             left = Math.max(0, Math.min(left, maxLeft))
@@ -56,7 +101,10 @@
                 "margin-left": left + "px",
                 "margin-top": top + "px"
             })
+
+            coinCollect()
         })
+        spawnCoin()
         })
     </script>
     <style>
@@ -68,6 +116,7 @@
             background-color: #f5f5f5;
             border: 1px solid black;
             position: relative;
+            overflow: hidden;
         }
 
         #square {
@@ -77,14 +126,25 @@
             margin-left: 0px;
             margin-top: 0px;
             border: 1px solid black;
+            position: absolute;
+        }
+
+        #coin {
+            width: 20px;
+            height: 20px;
+            background-color: gold;
+            border-radius: 50%;
+            border: 1px solid black;
+            position: absolute;
         }
 
     </style>
 </head>
 <body>
+    <p>Punkty: <span id="punkt">0</span></p>
     <div id="containerGry">
         <div id="square"></div>
-
+        <div id="coin"></div>
     </div>
 </body>
 </html>
