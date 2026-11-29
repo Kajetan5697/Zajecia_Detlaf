@@ -28,7 +28,7 @@
                 $("#timerGameover").text("Czas: " + timeLeft)
                     timer = setInterval(function() {
                     timeLeft--
-                    $("#timerGameover").text("Pozostało: " + timeLeft + "s")
+                    $("#timerGameover").text("Czas: " + timeLeft)
 
                     if (timeLeft <= 0) {
                         forceGameover()
@@ -39,13 +39,14 @@
                 $("#coin").show()
                 spawnCoin()
                 $("#timerGameover").text("")
+
             })
 
             // Funkcja kończąca grę czasem
             function forceGameover() {
 
                 clearInterval(timer)
-                $("#timerGameover").text("Game Over! Twój wynik: " + punkt)
+                $("#timerGameover").text("Koniec Gry, Twój wynik: " + punkt)
                 $("#start").text("Restart")
                 $("#square").hide()
                 $("#coin").hide()
@@ -65,11 +66,11 @@
                 let newEnemy = enemy.clone()
                 newEnemy.removeAttr("id")
                 container.append(newEnemy)
-                enemy.show()
+                newEnemy.show()
 
                 // Ograniczenie spawnu wroga do kontenera
-                let maxLeft = container.innerWidth() - enemy.outerWidth()
-                let maxTop = container.innerHeight() - enemy.outerHeight()
+                let maxLeft = container.innerWidth() - newEnemy.outerWidth()
+                let maxTop = container.innerHeight() - newEnemy.outerHeight()
 
                 // Wylosowanie pozycji do spawna wroga
                 let left = Math.floor(Math.random() * (maxLeft + 1))
@@ -101,7 +102,8 @@
 
                     // Spawdzenie czy postać dotkła wroga
                     if (squareOff.left < enemyOff.left + enemyW && squareOff.left + squareW > enemyOff.left && squareOff.top < enemyOff.top + enemyH && squareOff.top + SquareH > enemyOff.top) {
-                        $("#timerGameover").text("Game Over! Twój wynik: " + punkt)
+                        clearInterval(timer)
+                        $("#timerGameover").text("Koniec Gry, Twój wynik: " + punkt)
                         $("#start").text("Restart")
                         $("#square").hide()
                         $("#coin").hide()
