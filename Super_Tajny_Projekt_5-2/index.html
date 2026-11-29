@@ -9,20 +9,53 @@
         $(function(){
 
 
-            let punkt = 0
-            let checkpoint = 10
+            let punkt
+            let checkpoint
+            let timer
+            let timeLeft
             $("#square").hide()
             $("#coin").hide()
             $("#enemy").hide()
 
             // Funkcja startująca grę
             $("#start").click(function () {
+
+                clearInterval(timer)
+                timeLeft = 60
                 punkt = 0
+                checkpoint = 10
+
+                $("#timerGameover").text("Czas: " + timeLeft)
+                    timer = setInterval(function() {
+                    timeLeft--
+                    $("#timerGameover").text("Pozostało: " + timeLeft + "s")
+
+                    if (timeLeft <= 0) {
+                        forceGameover()
+                    }
+                }, 1000)
+
                 $("#square").show()
                 $("#coin").show()
                 spawnCoin()
-                $("#gameover").text("")
+                $("#timerGameover").text("")
             })
+
+            // Funkcja kończąca grę czasem
+            function forceGameover() {
+
+                clearInterval(timer)
+                $("#timerGameover").text("Game Over! Twój wynik: " + punkt)
+                $("#start").text("Restart")
+                $("#square").hide()
+                $("#coin").hide()
+                $("#enemy").hide()
+                $("#punkt").text("0")
+                $("#enemy").removeClass("enemy")
+                $(".enemy").remove()
+                $("#enemy").addClass("enemy")
+
+            }
             
             // Funkcja losująca pozycję wroga
             function spawnEnemy() {
@@ -68,7 +101,7 @@
 
                     // Spawdzenie czy postać dotkła wroga
                     if (squareOff.left < enemyOff.left + enemyW && squareOff.left + squareW > enemyOff.left && squareOff.top < enemyOff.top + enemyH && squareOff.top + SquareH > enemyOff.top) {
-                        $("#gameover").text("Game Over! Twój wynik: " + punkt)
+                        $("#timerGameover").text("Game Over! Twój wynik: " + punkt)
                         $("#start").text("Restart")
                         $("#square").hide()
                         $("#coin").hide()
@@ -243,7 +276,7 @@
             <div id="coin"></div>
             <div class="enemy" id="enemy"></div>
         </div>
-        <p id="gameover"></p>
+        <p id="timerGameover"></p>
     </div>
 </body>
 </html>
