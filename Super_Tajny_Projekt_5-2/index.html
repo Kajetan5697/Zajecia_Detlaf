@@ -16,10 +16,13 @@
             $("#square").hide()
             $("#coin").hide()
             $("#enemy").hide()
-
+            $("#containerGry").hide()
+            $("nav").hide()
+            $("#stop").hide()
+            $("#score").hide()
+            
             // Funkcja startująca grę
             $("#start").click(function () {
-
                 clearInterval(timer)
                 timeLeft = 60
                 punkt = 0
@@ -38,16 +41,39 @@
                 $("#square").show()
                 $("#coin").show()
                 spawnCoin()
-                $("#timerGameover").text("")
+                $("#containerGry").slideDown()
+                $("#timerGameover").text("Czas: 60")
+                $("nav").slideDown()
+                $(this).hide()
+                $("#stop").show()
+                $("#score").slideUp()
 
+            })
+
+            $("#stop").click(function () {
+                clearInterval(timer)
+                $("#timerGameover").text("Koniec Gry, Zakończono!!")
+                $("#start").text("Retry")
+                $("#start").css("background-color", "lightgreen")
+                $("#square").hide()
+                $("#coin").hide()
+                $("#enemy").hide()
+                $("#punkt").text("0")
+                $("#enemy").removeClass("enemy")
+                $(".enemy").remove()
+                $("#enemy").addClass("enemy")
+                $(this).hide()
+                $("#containerGry").slideUp()
+                $("#start").show()
+                $("#score").slideDown()
+                $("#wynik").text(punkt)
             })
 
             // Funkcja kończąca grę czasem
             function forceGameover() {
-
                 clearInterval(timer)
-                $("#timerGameover").text("Koniec Gry, Twój wynik: " + punkt)
-                $("#start").text("Restart")
+                $("#timerGameover").text("Koniec Czasu!!")
+                $("#start").text("Retry")
                 $("#square").hide()
                 $("#coin").hide()
                 $("#enemy").hide()
@@ -103,8 +129,8 @@
                     // Spawdzenie czy postać dotkła wroga
                     if (squareOff.left < enemyOff.left + enemyW && squareOff.left + squareW > enemyOff.left && squareOff.top < enemyOff.top + enemyH && squareOff.top + SquareH > enemyOff.top) {
                         clearInterval(timer)
-                        $("#timerGameover").text("Koniec Gry, Twój wynik: " + punkt)
-                        $("#start").text("Restart")
+                        $("#timerGameover").text("Koniec Gry, Dotkonąłeś przeszkody!!")
+                        $("#start").text("Retry")
                         $("#square").hide()
                         $("#coin").hide()
                         $("#enemy").hide()
@@ -112,6 +138,7 @@
                         $("#enemy").removeClass("enemy")
                         $(".enemy").remove()
                         $("#enemy").addClass("enemy")
+                        $("#containerGry").slideUp()
                     } 
                 })  
             }
@@ -219,6 +246,42 @@
     </script>
     <style>
 
+        header {
+            text-align: center;
+            font-family: Comic Sans MS, Comic Sans, cursive;
+        }
+
+        #containerPrzyciskow {
+            text-align: center;
+        }
+
+        #start {
+            width: 200px;
+            height: 60px;
+            font-size: 40px;
+            background-color: green;
+            color: white;
+        }
+
+        #stop {
+            width: 200px;
+            height: 60px;
+            font-size: 40px;
+            background-color: red;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        nav {
+            width: 600px;
+            margin-left: 100px;
+            font-size: 20px;
+            height: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
         #start {
             margin-bottom: 10px;
         }
@@ -226,14 +289,13 @@
         #container {
             width: 800px;
             height: 800px;
-            padding-left: 150px;
             margin-left: 25%;
-
         }
 
         #containerGry {
             width: 600px;
             height: 600px;
+            margin-left: 100px;
             background-color: #adadadb2;
             border: 1px solid black;
             position: relative;
@@ -271,14 +333,23 @@
 </head>
 <body>
     <div id="container">
-        <p>Punkty: <span id="punkt">0</span></p>
-        <button id="start">Start</button>
+        <header>
+            <h1>Zbieracz Szekli</h1>
+        </header>
+        <nav>
+            <p id="punkts">Punkty: <span id="punkt">0</span></p>
+            <p id="timerGameover">Czas: <span id="timer">60</span></p>
+        </nav>
+        <div id="containerPrzyciskow">
+            <button id="start">Start</button>
+            <button id="stop">Stop</button>
+            <p id="score">Wynik: <span id="wynik">0</span></p>
+        </div>
         <div id="containerGry">
             <div id="square"></div>
             <div id="coin"></div>
             <div class="enemy" id="enemy"></div>
         </div>
-        <p id="timerGameover"></p>
     </div>
 </body>
 </html>
