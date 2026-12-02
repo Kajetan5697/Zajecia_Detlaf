@@ -14,6 +14,8 @@
             let timer
             let timeLeft
             let rekord = localStorage.getItem("rekord") || 0
+            let gameOn = false
+            let pause = false
             $("#wynikRekordowy").text(rekord)
             $("#square").hide()
             $("#coin").hide()
@@ -50,8 +52,12 @@
                 $("#stop").show()
                 $("#score").slideUp()
                 $("#recordHolder").slideUp()
+                gameOn = true
+                $("header").slideUp()
+                $("#instrukcja").slideUp()
             })
 
+            // Funkcja kończąca grę przyciskiem
             $("#stop").click(function () {
                 clearInterval(timer)
                 $("#timerGameover").text("Koniec Gry, Zakończono!!")
@@ -66,12 +72,13 @@
                 $("#enemy").addClass("enemy")
                 $(this).hide()
                 $("#containerGry").slideUp()
-                $("#start").show()
+                $("#start").slideDown()
                 $("#score").slideDown()
                 $("#wynik").text(punkt)
                 if (punkt > rekord) {
                     rekord = localStorage.setItem("rekord", punkt)
                 }
+                gameOn = false
             })
 
             // Funkcja kończąca grę czasem
@@ -89,28 +96,28 @@
                 $("#enemy").addClass("enemy")
                 $("#score").slideDown()
                 $("#stop").hide()
-                $("#start").show()
+                $("#start").slideDown()
+                $("#containerGry").slideUp()
                 $("#wynik").text(punkt)
                 if (punkt > rekord) {
                     rekord = localStorage.setItem("rekord", punkt)
                 }
+                gameOn = false
             }
             
             // Funkcja losująca pozycję wroga
             function spawnEnemy() {
-                let container = $("#containerGry") // Pobranie kontenera
-                let enemy = $("#enemy") // Pobranie wroga
+                let container = $("#containerGry")
+                let enemy = $("#enemy")
 
                 let newEnemy = enemy.clone()
                 newEnemy.removeAttr("id")
                 container.append(newEnemy)
                 newEnemy.show()
 
-                // Ograniczenie spawnu wroga do kontenera
                 let maxLeft = container.innerWidth() - newEnemy.outerWidth()
                 let maxTop = container.innerHeight() - newEnemy.outerHeight()
 
-                // Wylosowanie pozycji do spawna wroga
                 let left = Math.floor(Math.random() * (maxLeft + 1))
                 let top = Math.floor(Math.random() * (maxTop + 1))
 
@@ -122,23 +129,19 @@
 
             // Funkcja sprawdzająca czy postać dotknęła wroga
             function gameover() {
-                let square = $("#square") // Pobranie postaci
+                let square = $("#square")
 
-                // Pobranie pozycji i wyskości, szerokości postaci 
                 let squareOff = square.offset() 
                 let squareW = square.outerWidth()
                 let SquareH = square.outerHeight()
                 
-                // Pobranie wszystkich wrogów
                 $(".enemy").each(function() {
                     let enemy = $(this)
 
-                    // Pobranie pozycji i wyskości, szerokości wrogów
                     let enemyOff = enemy.offset()
                     let enemyW = enemy.outerWidth()
                     let enemyH = enemy.outerHeight()
 
-                    // Spawdzenie czy postać dotkła wroga
                     if (squareOff.left < enemyOff.left + enemyW && squareOff.left + squareW > enemyOff.left && squareOff.top < enemyOff.top + enemyH && squareOff.top + SquareH > enemyOff.top) {
                         clearInterval(timer)
                         $("#timerGameover").text("Koniec Gry, Dotkonąłeś przeszkody!!")
@@ -155,25 +158,24 @@
                         $("#containerGry").slideUp()
                         $("#score").slideDown()
                         $("#stop").hide()
-                        $("#start").show()
+                        $("#start").slideDown()
                         if (punkt > rekord) {
                             rekord = localStorage.setItem("rekord", punkt)
                         }
+                        gameOn = false
                     } 
-                })  
+                })
             }
 
             // Funkcja losująca pozycję monety
             function spawnCoin() {
 
-                let container = $("#containerGry") // Pobranie kontenera
-                let coin = $("#coin") // Pobranie coina
+                let container = $("#containerGry")
+                let coin = $("#coin")
             
-                // Ograniczenie spawnu coina do kontenera
                 let maxLeft = container.innerWidth() - coin.outerWidth()
                 let maxTop = container.innerHeight() - coin.outerHeight()
 
-                // Wylosowanie pozycji do spawna coina
                 let left = Math.floor(Math.random() * (maxLeft + 1))
                 let top = Math.floor(Math.random() * (maxTop + 1))
 
@@ -186,10 +188,9 @@
             // Funkcja podnosząca monetę
             function coinCollect() {
 
-                let square = $("#square") // Pobranie postaci
-                let coin = $("#coin") // Pobranie coina
+                let square = $("#square")
+                let coin = $("#coin")
 
-                // Pobranie pozycji i wyskości, szerokości obiektów
                 let squareOff = square.offset() 
                 let squareW = square.outerWidth()
                 let SquareH = square.outerHeight()
@@ -197,7 +198,6 @@
                 let coinW = coin.outerWidth()
                 let coinH = coin.outerHeight()
 
-                // Spawdzenie czy postać dotkła monete
                 if (squareOff.left < coinOff.left + coinW && squareOff.left + squareW > coinOff.left && squareOff.top < coinOff.top + coinH && squareOff.top + SquareH > coinOff.top) {
                     spawnCoin()
                     punkt++
@@ -205,70 +205,110 @@
                 }   
             }
 
+            // Funkcja działania całej gry
             $(document).keydown(function (e) {
-                let movement = 10 // Przesunięcie kwadratu o 10 pikseli
-                let square = $("#square")  //Pobranie elmentu którym jest czerwony kwardrat jako postać
-                let container = $("#containerGry") //Plansza gry
+                if (gameOn == true) {
+                    let movement = 10
+                    let square = $("#square")
+                    let container = $("#containerGry")
 
-                // Pobranie pozycji kwadrata
-                let left = parseInt(square.css("margin-left")) || 0
-                let top = parseInt(square.css("margin-top")) || 0
+                    let left = parseInt(square.css("margin-left")) || 0
+                    let top = parseInt(square.css("margin-top")) || 0
 
-                // Ograniczenie kwadrata do planszy
-                let maxLeft = container.width() - square.outerWidth()
-                let maxTop = container.height() - square.outerHeight()
+                    let maxLeft = container.width() - square.outerWidth()
+                    let maxTop = container.height() - square.outerHeight()
 
-                // Sterowanie
-                switch (event.key.toLowerCase()) {
+                    switch (event.key.toLowerCase()) {
                     case "a":
-                        left -= movement
+                        if (pause == false) {
+                            left -= movement
+                        }
                         break
                     case "d":
-                        left += movement
+                        if (pause == false) {
+                            left += movement
+                        }
                         break
                     case "w":
-                        top -= movement
+                        if (pause == false) {
+                            top -= movement
+                        }
                         break;
                     case "s":
-                        top += movement
+                        if (pause == false) {
+                            top += movement
+                        }
                         break
                     case "arrowleft":
-                        left -= movement
+                        if (pause == false) {
+                            left -= movement
+                        }
                         break
                     case "arrowright":
-                        left += movement
+                        if (pause == false) {
+                            left += movement
+                        }
                         break
                     case "arrowup":
-                        top -= movement
+                        if (pause == false) {
+                            top -= movement
+                        }
                         break
                     case "arrowdown":
-                        top += movement
-                        break    
-            }
+                        if (pause == false) {
+                            top += movement
+                        }
+                        break
+                    case "p":
+                        if (pause == false) {
+                            clearInterval(timer)
+                            pause = true
+                            $("#timerGameover").text("Gra wstrzymana")
+                        } else if (pause == true) {
+                            $("#timerGameover").text("Gra wznowiona")
+                            timer = setInterval(function() {
+                                timeLeft--
+                                $("#timerGameover").text("Czas: " + timeLeft)
 
-            left = Math.max(0, Math.min(left, maxLeft))
-            top = Math.max(0, Math.min(top, maxTop))
+                                if (timeLeft <= 0) {
+                                    forceGameover()
+                                }
+                            }, 1000)
+                            pause = false
+                        }
+                        break
+                }
 
-            square.css({
-                "margin-left": left + "px",
-                "margin-top": top + "px"
-            })
+                left = Math.max(0, Math.min(left, maxLeft))
+                top = Math.max(0, Math.min(top, maxTop))
 
-            coinCollect()
-            gameover()
+                square.css({
+                    "margin-left": left + "px",
+                    "margin-top": top + "px"
+                })
 
-            if (punkt == checkpoint) {
-                    spawnEnemy()
-                    checkpoint += 10
+                coinCollect()
+                gameover()
+
+                if (punkt == checkpoint) {
+                        spawnEnemy()
+                        checkpoint += 10
+                }
             }
         })
         })
     </script>
     <style>
 
+        body {
+            background-image: url('chmurka.jpg');
+            color: white;
+        }
+
         header {
             text-align: center;
             font-family: Comic Sans MS, Comic Sans, cursive;
+            font-size: 40px;
         }
 
         #containerPrzyciskow {
@@ -276,11 +316,21 @@
         }
 
         #start {
+            margin-top: 300px;
+            margin-bottom: 10px;
             width: 200px;
             height: 60px;
             font-size: 40px;
             background-color: green;
             color: white;
+            font-family: Comic Sans MS, Comic Sans, cursive;
+            border: 1px solid black;
+        }
+
+        #score {
+            font-size: 20px;
+            text-align: center;
+            font-family: Comic Sans MS, Comic Sans, cursive;
         }
 
         #stop {
@@ -290,16 +340,20 @@
             background-color: red;
             color: white;
             margin-bottom: 10px;
+            font-family: Comic Sans MS, Comic Sans, cursive;
+            border: 1px solid black;
         }
 
         nav {
             width: 600px;
             margin-left: 100px;
-            font-size: 20px;
+            font-size: 28px;
             height: 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            font-family: Comic Sans MS, Comic Sans, cursive;
+            margin-top: 20px;
         }
 
         #recordHolder {
@@ -309,10 +363,6 @@
             height: 30px;
             text-align: center;
             font-family: Comic Sans MS, Comic Sans, cursive;
-        }
-
-        #start {
-            margin-bottom: 10px;
         }
 
         #container {
@@ -349,8 +399,8 @@
         }
 
         .enemy {
-            width: 50px;
-            height: 50px;
+            width: 100px;
+            height: 100px;
             background-color: gray;
             border: 1px solid black;
             position: absolute;
@@ -370,6 +420,7 @@
             <p id="timerGameover">Czas: <span id="timer">60</span></p>
         </nav>
         <div id="recordHolder">
+            <p id="instrukcja">Zbieraj szekle! Unikaj wrogów! Używaj klawiszy WSAD lub strzałek. Aby wstrzymać grę naciśnij P</p>
             <p id="rekord">Rekord: <span id="wynikRekordowy">0</span></p>
         </div>
         <div id="containerPrzyciskow">
